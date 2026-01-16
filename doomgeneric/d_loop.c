@@ -764,6 +764,7 @@ void TryRunTics (void)
 
     // wait for new tics if needed
 
+    printf("TryRunTics: entering wait loop, entertic=%d\n", entertic);
     while (!PlayersInGame() || lowtic < gametic/ticdup + counts)
     {
 	NetUpdate ();
@@ -775,14 +776,17 @@ void TryRunTics (void)
 
         // Don't stay in this loop forever.  The menu is still running,
         // so return to update the screen
-
-	if (I_GetTime() / ticdup - entertic > 0)
+        
+        int now = I_GetTime() / ticdup;
+	if (now - entertic > 0)
 	{
+	    printf("TryRunTics: exiting wait loop, now=%d\n", now);
 	    return;
 	}
 
         I_Sleep(1);
     }
+    printf("TryRunTics: wait loop done normally\n");
 
     // run the count * ticdup dics
     while (counts--)

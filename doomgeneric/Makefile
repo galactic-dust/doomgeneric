@@ -12,7 +12,7 @@ else
 endif
 
 
-CC=clang  # gcc or g++
+CC=cc  # use system C compiler (was clang)
 CFLAGS+=-ggdb3 -Os
 LDFLAGS+=-Wl,--gc-sections
 CFLAGS+=-ggdb3 -Wall -DNORMALUNIX -DLINUX -DSNDSERV -D_DEFAULT_SOURCE # -DUSEASM

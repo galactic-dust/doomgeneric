@@ -423,6 +423,8 @@ void doomgeneric_Tick()
 //
 void D_DoomLoop (void)
 {
+    printf("D_DoomLoop: entering\n");
+    
     if (bfgedition &&
         (demorecording || (gameaction == ga_playdemo) || netgame))
     {
@@ -437,17 +439,26 @@ void D_DoomLoop (void)
 
     main_loop_started = true;
 
+    printf("D_DoomLoop: TryRunTics\n");
     TryRunTics();
 
+    printf("D_DoomLoop: I_SetWindowTitle\n");
     I_SetWindowTitle(gamedescription);
+    printf("D_DoomLoop: I_GraphicsCheckCommandLine\n");
     I_GraphicsCheckCommandLine();
+    printf("D_DoomLoop: I_SetGrabMouseCallback\n");
     I_SetGrabMouseCallback(D_GrabMouseCallback);
+    printf("D_DoomLoop: I_InitGraphics\n");
     I_InitGraphics();
+    printf("D_DoomLoop: I_EnableLoadingDisk\n");
     I_EnableLoadingDisk();
 
+    printf("D_DoomLoop: V_RestoreBuffer\n");
     V_RestoreBuffer();
+    printf("D_DoomLoop: R_ExecuteSetViewSize\n");
     R_ExecuteSetViewSize();
 
+    printf("D_DoomLoop: D_StartGameLoop\n");
     D_StartGameLoop();
 
     if (testcontrols)
@@ -455,7 +466,9 @@ void D_DoomLoop (void)
         wipegamestate = gamestate;
     }
 
+    printf("D_DoomLoop: doomgeneric_Tick\n");
     doomgeneric_Tick();
+    printf("D_DoomLoop: returning\n");
 }
 
 

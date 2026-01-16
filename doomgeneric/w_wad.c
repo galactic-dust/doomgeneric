@@ -36,6 +36,24 @@
 
 #include "w_wad.h"
 
+/* Simple debug helpers that avoid printf format specifiers unsupported
+ * by the minimal libc in Razor's userland. Use putchar/puts to emit
+ * numeric and hex values safely.
+ */
+static void dbg_puts(const char *s) { while (*s) putchar(*s++); }
+static void dbg_puthex_byte(unsigned char b) {
+    const char *hex = "0123456789ABCDEF";
+    putchar(hex[(b >> 4) & 0xF]);
+    putchar(hex[b & 0xF]);
+}
+static void dbg_putdec_size(size_t v) {
+    char buf[32]; int i=0;
+    if (v == 0) { putchar('0'); return; }
+    while (v) { buf[i++] = '0' + (v % 10); v /= 10; }
+    for (int j = i-1; j >= 0; --j) putchar(buf[j]);
+}
+
+
 typedef struct
 {
     // Should be "IWAD" or "PWAD".
@@ -182,9 +200,21 @@ wad_file_t *W_AddFile (char *filename)
     else 
     {
     	// WAD file
-        W_Read(wad_file, 0, &header, sizeof(header));
+        {
+            size_t r = W_Read(wad_file, 0, &header, sizeof(header));
+            unsigned char *b = (unsigned char *)&header;
+            dbg_puts("DBG: W_Read returned "); dbg_putdec_size(r); dbg_puts(" bytes\n");
+            dbg_puts("DBG: WAD header raw: ");
+            for (int __i = 0; __i < 8; ++__i) { dbg_puthex_byte(b[__i]); dbg_puts(" "); }
+            dbg_puts("\nDBG: WAD id chars: '");
+            for (int __i = 0; __i < 4; ++__i) {
+                unsigned char ch = header.identification[__i];
+                putchar(isprint(ch) ? ch : '.');
+            }
+            dbg_puts("'\n");
+        }
 
-		if (strncmp(header.identification,"IWAD",4))
+        if (strncmp(header.identification,"IWAD",4))
 		{
 			// Homebrew levels?
 			if (strncmp(header.identification,"PWAD",4))
